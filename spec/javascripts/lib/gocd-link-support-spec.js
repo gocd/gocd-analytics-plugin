@@ -113,3 +113,33 @@ test("GoCD Link Support should make transport request to vsm page", t => {
   }), "should have requested and passed the correct params to `link-to`");
   t.end();
 });
+
+test("GoCD Link Support should make transport request to pipeline instance page", t => {
+  const config = {series: [{name: "first"}]};
+
+  const transport = {};
+  let promise     = {
+    done: () => promise,
+    fail: () => promise
+  };
+
+  transport.request = sinon.spy(function stub() { return promise; });
+
+  GoCDLinkSupport.linkToPipelineInstance(config, transport);
+
+  const pointOnclick = config.series[0].point.events.click;
+
+  const point = {
+    pipeline_name:    "up42",
+    pipeline_counter: 1
+  };
+
+  pointOnclick({point});
+
+  t.true(transport.request.calledWith("link-to", {
+    link_to: "pipeline_instance_page",
+    pipeline_name: point.pipeline_name,
+    pipeline_counter: point.pipeline_counter
+  }), "should have requested and passed the correct params to `link-to`");
+  t.end();
+});
